@@ -3,9 +3,11 @@ mod indexer;
 
 use std::process::exit;
 use std::str::FromStr;
+use std::time::Duration;
 use clap::Parser;
 use solana_client::nonblocking::rpc_client::RpcClient;
 use solana_sdk::pubkey::Pubkey;
+use tokio::time::sleep;
 use crate::db::init;
 use crate::indexer::run;
 
@@ -18,7 +20,7 @@ async fn main()->anyhow::Result<()> {
     dotenvy::dotenv().ok();
 
     let args = Cli::parse();
-    
+
     println!("You are indexing for {:?}",args.wallet);
 
     let rpc = RpcClient::new("https://api.devnet.solana.com".to_string());
@@ -27,8 +29,9 @@ async fn main()->anyhow::Result<()> {
 
     let pool =  init().await?;
 
-    run(&pool, wallet, rpc).await?;
+    loop{
+        run(&pool, wallet, &rpc).await?;
+        sleep(Duration::from_secs(15)).await;
+    }
 
-
-    Ok(())
 }

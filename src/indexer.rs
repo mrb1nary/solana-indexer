@@ -61,7 +61,7 @@ pub async fn fetch_transaction(
     Ok(tx)
 }
 
-pub async fn run(db: &SqlitePool, wallet: Pubkey, client: RpcClient) -> anyhow::Result<()> {
+pub async fn run(db: &SqlitePool, wallet: Pubkey, client: &RpcClient) -> anyhow::Result<()> {
     let cursor=get_cursor(db).await?;
 
     let signatures: Vec<Signature> = fetch_signatures(wallet, cursor, &client).await?;
